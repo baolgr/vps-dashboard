@@ -1,0 +1,14 @@
+# Only the account of the site can open this socket. Each connection starts one program, which obeys one command.
+[Unit]
+Description=VPS dashboard: entry of the commands, for the site only
+
+[Socket]
+ListenStream=/run/vps-dashboard-control.sock
+SocketUser=vps-dashboard
+SocketMode=0600
+RemoveOnStop=yes
+Accept=yes
+MaxConnections=8
+
+[Install]
+WantedBy=sockets.target

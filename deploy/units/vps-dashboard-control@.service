@@ -1,0 +1,49 @@
+# Obeys one command of the page, then stops: see docs/control.md. It checks everything again, because the site that
+# carries the command has no right.
+[Unit]
+Description=VPS dashboard: one command of the page
+CollectMode=inactive-or-failed
+
+[Service]
+Type=exec
+# Root: it writes the budgets, asks systemd, and speaks to the queue of Mistral, which wants sudo. For the same reason,
+# no NoNewPrivileges= and no CapabilityBoundingSet=: sudo would not start. The group lets the site read the history.
+User=root
+Group=vps-dashboard
+# File descriptor 3 is the connection of the site (sd_listen_fds(3)).
+ExecStart=/usr/bin/python3 -SsP -c "from vps_dashboard.control import main; main.main()"
+Environment=PYTHONPATH=/opt/vps-dashboard/current/lib
+Environment=VPS_DASHBOARD_SUMMARIES_DIR=/run/vps-dashboard VPS_DASHBOARD_STATE_DIR=/var/lib/vps-dashboard
+Environment=LC_ALL=C.UTF-8
+# The history of the commands, the passkeys, and the budgets that were deleted or replaced.
+StateDirectory=vps-dashboard/control
+StateDirectoryMode=0750
+# The page stops waiting after 45 seconds.
+RuntimeMaxSec=120
+# The files of a project go through the memory when Mistral gets a task.
+MemoryMax=600M
+TasksMax=64
+
+UMask=0027
+ProtectSystem=strict
+ReadWritePaths=-/etc/hpc-campaigns -/etc/campaign -/var/lib/campaign
+# The queue of Mistral reads the files of a project, as the account of this project.
+ProtectHome=read-only
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM

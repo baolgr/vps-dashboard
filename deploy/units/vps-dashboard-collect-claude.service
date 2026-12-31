@@ -1,0 +1,59 @@
+# Asks Claude for its list of sessions every 2 min, every 10 s when someone looks at the page. No network, no local
+# socket, and nothing to write but its summary.
+[Unit]
+Description=VPS dashboard: Claude collector
+# It never gives up: a full disk or a slow start must not leave the page without this source.
+StartLimitIntervalSec=0
+
+[Service]
+Type=exec
+# The sessions belong to this account. The group lets the site read the summary.
+User=me
+Group=vps-dashboard
+ExecStart=/usr/bin/bash /opt/vps-dashboard/current/collect.sh vps_dashboard.domains.agents.claude_collector \
+  /run/vps-dashboard/claude 10 110
+Environment=PYTHONPATH=/opt/vps-dashboard/current/lib
+Environment=VPS_DASHBOARD_SUMMARIES_DIR=/run/vps-dashboard VPS_DASHBOARD_STATE_DIR=/var/lib/vps-dashboard
+# Without the tables of a language, the waiting shell takes 0.3 MB instead of 0.6.
+Environment=LC_ALL=C
+# The summary is removed when the collector stops: the page then says that it has no answer.
+RuntimeDirectory=vps-dashboard/claude
+RuntimeDirectoryMode=0750
+RuntimeDirectoryPreserve=restart
+Restart=always
+RestartSec=10s
+RestartSteps=4
+RestartMaxDelaySec=160s
+MemoryMax=400M
+TasksMax=64
+
+# Of the home directory, only the program and the state of the sessions: no credentials, no conversation file.
+ProtectHome=tmpfs
+BindReadOnlyPaths=/home/me/.local/bin /home/me/.local/share/claude
+BindReadOnlyPaths=/home/me/.claude/jobs /home/me/.claude/sessions
+# No ProtectProc=: the group is not the one of the sessions, so it would hide their processes, and they would look closed.
+# No MemoryDenyWriteExecute=: Claude compiles its JavaScript while it runs.
+UMask=0027
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+RestrictAddressFamilies=none
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+
+[Install]
+WantedBy=multi-user.target

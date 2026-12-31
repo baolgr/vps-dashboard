@@ -1,0 +1,960 @@
+/* The window of the terminals. --tb and --tf: the background and the letters of the screen. */
+@font-face {
+  font-family: "JetBrains Mono";
+  font-weight: 100 800;
+  src: url("./jetbrains-mono.woff2") format("woff2");
+}
+.twin {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--tf);
+  transition: box-shadow 0.2s;
+  --act: light-dark(#074a91, #93cfff);
+  --acti: light-dark(#fff, #13212b);
+  --quiet: color-mix(in srgb, var(--tf) 74%, var(--tb));
+  --soft: color-mix(in srgb, var(--tf) 10%, transparent);
+  --rule: color-mix(in srgb, var(--tf) 15%, transparent);
+  --lift: color-mix(in srgb, var(--tf) 8%, var(--tb));
+  --code: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+.twin.wide {
+  position: fixed;
+  z-index: 9;
+  inset: 0;
+  max-width: none;
+  border-radius: 0;
+}
+/* The text goes under them while the window takes another size. */
+.tt,
+.tkeyb {
+  position: relative;
+  z-index: 3;
+  background: var(--tb);
+}
+/* Safari continues the colour of what sticks to the edges of the screen, not of what covers it all. */
+.wide .tt,
+.wide .tkeyb {
+  position: sticky;
+  top: 0;
+}
+.wide .tkeyb {
+  top: auto;
+  bottom: 0;
+}
+/* A window that becomes smaller has the whole screen until the end, and shows less and less of it:
+ * see `reshape.ts`. */
+.twin.held {
+  position: fixed;
+  z-index: 9;
+  inset: 0;
+  max-width: none;
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+/* The lines above those of the terminal, until then */
+.older {
+  position: absolute;
+  left: 10px;
+  right: 0;
+  pointer-events: none;
+}
+.older,
+.older div {
+  overflow: hidden;
+}
+.older canvas {
+  display: block;
+}
+.twin button[disabled] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Its first line: the tabs, and four buttons */
+.tt {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 42px;
+  flex: none;
+  padding: 0 8px 0 7px;
+}
+/* As high as its line: what makes the tabs easier to touch would be cut, or would scroll. */
+.ttabs {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  flex: 1;
+  gap: 3px;
+  padding: 6px 0;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain; /* or the end of the row would go back in the history */
+  touch-action: pan-x;
+  scrollbar-width: none;
+}
+.ttab {
+  position: relative;
+  display: flex;
+  flex: 1 0 96px;
+  border-radius: 99px;
+  color: var(--quiet);
+}
+.ttab[aria-current=true] {
+  color: var(--tf);
+  font-weight: 600;
+}
+/* It goes from a tab to the next one, under their names. */
+.tpill {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 99px;
+  background: var(--soft);
+}
+/* Before the end of the last tab, when the window changes */
+.tmore {
+  display: flex;
+  gap: 2px;
+  background: var(--tb);
+}
+.ttab button:first-child {
+  flex: 1;
+  height: 30px;
+  padding: 0 24px;
+  border-radius: 99px;
+  font-size: 13.5px;
+}
+.ttab span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ttab .sign {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin: 0 7px 1px 0;
+}
+.tx2 {
+  position: absolute;
+  right: 3px;
+  top: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  opacity: 0;
+}
+.twin .tx2 i {
+  width: 9px;
+  height: 9px;
+}
+.tbtn {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 9px;
+  color: var(--quiet);
+}
+.tbtn[aria-pressed=true] {
+  color: var(--tf);
+  background: var(--soft);
+}
+.tbtn i,
+.tx2 i,
+.tend i,
+.tplus i {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 13px;
+  height: 13px;
+}
+.twin .iplus {
+  background: linear-gradient(currentColor, currentColor) center/100% 1.5px no-repeat, linear-gradient(currentColor, currentColor) center/1.5px 100% no-repeat;
+}
+/* An arrow to the line that ends everything */
+.idown {
+  background: linear-gradient(currentColor, currentColor) center 0/1.5px 12px no-repeat;
+}
+.idown::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 1.5px;
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateX(-50%) rotate(45deg);
+}
+.icross {
+  background: linear-gradient(45deg, transparent calc(50% - 0.8px), currentColor calc(50% - 0.8px) calc(50% + 0.8px), transparent calc(50% + 0.8px)), linear-gradient(-45deg, transparent calc(50% - 0.8px), currentColor calc(50% - 0.8px) calc(50% + 0.8px), transparent calc(50% + 0.8px));
+}
+.irows {
+  background: linear-gradient(currentColor, currentColor) 0 1px/100% 1.5px no-repeat, linear-gradient(currentColor, currentColor) 0 50%/100% 1.5px no-repeat, linear-gradient(currentColor, currentColor) 0 calc(100% - 1px)/100% 1.5px no-repeat;
+}
+.ihalves,
+.isingle {
+  border: 1.5px solid currentColor;
+  border-radius: 3px;
+}
+.ihalves {
+  background: linear-gradient(currentColor, currentColor) center/1.5px 100% no-repeat;
+}
+.iwhole {
+  background: linear-gradient(currentColor, currentColor) 100% 0/6px 1.5px no-repeat, linear-gradient(currentColor, currentColor) 100% 0/1.5px 6px no-repeat, linear-gradient(currentColor, currentColor) 0 100%/6px 1.5px no-repeat, linear-gradient(currentColor, currentColor) 0 100%/1.5px 6px no-repeat;
+}
+.iback {
+  background: linear-gradient(currentColor, currentColor) 7px 5px/6px 1.5px no-repeat, linear-gradient(currentColor, currentColor) 7px 0/1.5px 6px no-repeat, linear-gradient(currentColor, currentColor) 0 7px/6px 1.5px no-repeat, linear-gradient(currentColor, currentColor) 5px 7px/1.5px 6px no-repeat;
+}
+.tbtn[aria-label="Whole window"] {
+  background: none;
+}
+
+/* The screens */
+.tps {
+  position: relative;
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+.tpane {
+  position: relative;
+  flex: 1;
+}
+.tpane + .tpane {
+  border-left: 1px solid var(--rule);
+}
+.tpane:not([aria-current=true]) canvas {
+  opacity: 0.8;
+}
+.tbox {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  overscroll-behavior: none; /* its canvas stays in place: it has nothing to show beyond its ends */
+  touch-action: pan-y;
+  scrollbar-gutter: auto;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--tf) 28%, transparent) transparent;
+  cursor: text;
+}
+.tbox.endless {
+  scrollbar-width: none;
+  cursor: default;
+}
+.still {
+  position: sticky;
+  top: 0;
+  height: 0;
+}
+.still canvas,
+.ttext {
+  position: absolute;
+  left: 10px;
+  top: 6px;
+  will-change: transform;
+}
+.ttext {
+  font-family: var(--code);
+  font-variant-ligatures: none;
+  white-space: pre;
+  color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  pointer-events: none;
+}
+.ttext div {
+  min-height: 1lh;
+}
+.touch .ttext {
+  user-select: text;
+  -webkit-user-select: text;
+  -webkit-touch-callout: default;
+  pointer-events: auto;
+}
+.ttext ::selection {
+  background: color-mix(in srgb, var(--act) 32%, transparent);
+}
+.tkeys {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  width: 1px;
+  height: 1em;
+  border: 0;
+  padding: 0;
+  resize: none;
+  opacity: 0;
+  outline: 0;
+  pointer-events: none;
+}
+/* When the last line is far */
+.tend {
+  position: absolute;
+  z-index: 2;
+  right: 16px;
+  bottom: 12px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  color: var(--act);
+  background: var(--lift);
+  box-shadow: 0 0 0 1px var(--rule), 0 6px 18px rgba(0, 0, 0, 0.22);
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.18s, transform 0.18s, visibility 0s 0.18s;
+}
+.far > .tend {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition-delay: 0s;
+}
+.tlost {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 9px 16px;
+  border-radius: 99px;
+  font-size: 14.5px;
+  background: var(--lift);
+  box-shadow: 0 0 0 1px var(--rule), 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+/* Closed, or empty */
+.tlock {
+  margin: auto;
+  padding: 24px;
+  max-width: 420px;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+}
+.tlock h2 {
+  font-size: 21px;
+  letter-spacing: -0.018em;
+}
+.tlock p {
+  color: var(--quiet);
+}
+.tlock .main {
+  min-height: 44px;
+  margin-top: 10px;
+  padding: 0 24px;
+  border-radius: 99px;
+  font-weight: 600;
+  font-size: 16px;
+}
+.tlock .oops {
+  color: var(--bad);
+}
+.tlock .lock {
+  position: relative;
+  width: 26px;
+  height: 20px;
+  margin: 14px 0 4px;
+  border-radius: 4px;
+  background: var(--tf);
+}
+.lock::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  right: 5px;
+  bottom: 100%;
+  height: 11px;
+  border: 3px solid var(--tf);
+  border-bottom: 0;
+  border-radius: 9px 9px 0 0;
+}
+.tstart {
+  width: min(460px, 100%);
+  margin: 0 auto;
+  padding: min(6vh, 60px) 0 var(--keys, 0px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+/* Everything that is open */
+.tside {
+  flex: none;
+  width: 306px;
+  overflow: auto;
+  border-right: 1px solid var(--rule);
+}
+.plist {
+  padding: 6px;
+}
+.plist h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+  padding: 2px 2px 0 12px;
+  font-size: 14px;
+  color: var(--quiet);
+}
+.plist > p {
+  padding: 4px 12px 10px;
+  font-size: 15px;
+  color: var(--quiet);
+}
+.tplus {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  color: var(--act);
+}
+.tset {
+  display: block;
+  margin-top: 8px;
+  padding: 11px 12px;
+  border-top: 1px solid var(--rule);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--act);
+}
+.plist div > button[aria-expanded] {
+  display: grid;
+  grid-template-columns: 18px auto 1fr;
+  align-items: center;
+  gap: 0 4px;
+  width: 100%;
+  padding: 8px 12px 8px 7px;
+  border-radius: 11px;
+  text-align: left;
+  font-size: 15.5px;
+}
+.plist div > button[aria-current=true] {
+  background: var(--soft);
+}
+.plist b {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.plist small {
+  justify-self: end;
+  font-size: 14px;
+  color: var(--quiet);
+}
+.plist code {
+  grid-column: 2 / 4;
+  padding: 0;
+  background: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 400 12.5px var(--code);
+  color: var(--quiet);
+}
+.sign {
+  width: 8px;
+  height: 8px;
+  margin: auto;
+  border-radius: 50%;
+}
+.sign.wait {
+  background: var(--amber);
+}
+.sign.run {
+  background: var(--mint);
+}
+.topen {
+  margin: 2px 0;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--tf) 6%, transparent);
+}
+.topen dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 3px 14px;
+  padding: 2px 12px 8px 29px;
+  font-size: 14.5px;
+}
+.topen dt {
+  color: var(--quiet);
+}
+.topen dd {
+  overflow-wrap: anywhere;
+}
+.tacts {
+  display: flex;
+  gap: 6px;
+  padding: 2px 10px 10px 27px;
+}
+.tacts button,
+.tacts input {
+  flex: 1;
+  height: 36px;
+  border: 0;
+  border-radius: 99px;
+  font-size: 14.5px;
+  font-weight: 600;
+  background: var(--soft);
+}
+.tacts input {
+  flex: 2;
+  padding: 0 14px;
+  color: inherit;
+  font: 400 16px/1 inherit;
+}
+.tacts .tmain {
+  background: var(--act);
+  color: var(--acti);
+}
+.tacts .tbad {
+  color: var(--bad);
+}
+.tcover {
+  position: absolute;
+  z-index: 5;
+  inset: 42px 0 0;
+  padding: 0 env(safe-area-inset-right) var(--keys, 0px) env(safe-area-inset-left);
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  background: color-mix(in srgb, var(--tb) 55%, transparent);
+}
+.tcover .plist {
+  margin: 2px 8px 24px;
+  border-radius: 16px;
+  background: var(--lift);
+  box-shadow: 0 0 0 1px var(--rule), 0 16px 40px rgba(0, 0, 0, 0.35);
+}
+.kinds {
+  margin: 12px 0 10px;
+}
+
+/* A command that was pressed */
+.tmark {
+  position: absolute;
+  z-index: 1;
+  background: color-mix(in srgb, var(--act) 12%, transparent);
+  box-shadow: inset 2.5px 0 var(--act);
+  pointer-events: none;
+}
+.pout {
+  position: absolute;
+  z-index: 6;
+  width: 330px;
+  padding-top: 11px;
+  border-radius: 14px;
+  background: var(--lift);
+  box-shadow: 0 0 0 1px var(--rule), 0 16px 40px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+.pout > b,
+.pout > small {
+  display: block;
+  padding: 0 15px;
+}
+/* All of it: it may come from a text that was printed, and "Run again" would run it. */
+.pout > b {
+  max-height: 9em;
+  overflow: auto;
+  font: 600 13.5px/1.5 var(--code);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pout > .plink {
+  margin-top: 6px;
+  font-weight: 400;
+  color: var(--quiet);
+}
+.pout > small {
+  font-size: 14px;
+  color: var(--quiet);
+}
+.pout > div {
+  display: flex;
+  margin-top: 10px;
+  border-top: 1px solid var(--rule);
+}
+.pout > div:first-child {
+  margin-top: -11px;
+  border-top: 0;
+}
+.pout button {
+  flex: 1;
+  min-height: 42px;
+  padding: 0 8px;
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--act);
+}
+.pout button + button {
+  border-left: 1px solid var(--rule);
+}
+.touch .pout {
+  width: calc(100% - 16px);
+}
+.touch .pout button {
+  min-height: 48px;
+}
+
+/* The keys of a phone */
+.tkeyb {
+  flex: none;
+  padding: 7px 8px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.krow {
+  display: flex;
+  gap: 5px;
+}
+.k1 {
+  flex: 1;
+  height: 42px;
+  padding: 0;
+  border-radius: 10px;
+  font: 500 14px var(--code);
+  background: var(--soft);
+  touch-action: manipulation;
+}
+.k1:active {
+  background: color-mix(in srgb, var(--tf) 24%, transparent);
+}
+.k1 svg,
+.psend svg,
+.pside svg {
+  display: block;
+  margin: auto;
+}
+.kw {
+  flex: 1.9;
+  font: 600 16.5px/1 -apple-system, Inter, sans-serif;
+}
+.tkeyb .kon {
+  background: var(--act);
+  color: var(--acti);
+}
+.chips,
+.panswers {
+  display: flex;
+  gap: 6px;
+  margin: 0 -8px 7px;
+  padding: 0 8px;
+}
+.chips {
+  margin-block: -6px 1px;
+  padding-block: 6px;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x;
+  scrollbar-width: none;
+}
+.chips button {
+  flex: none;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 99px;
+  font: 500 13px var(--code);
+  white-space: pre;
+  background: var(--soft);
+}
+.chips i {
+  color: var(--quiet);
+  font-weight: 400;
+}
+.chips.ctrl button {
+  flex: 1 0 auto;
+  padding: 0 7px;
+  font: 400 14px -apple-system, Inter, sans-serif;
+}
+.chips.ctrl b {
+  font: 600 14px var(--code);
+}
+.panswers button {
+  flex: 1;
+  min-height: 46px;
+  padding: 6px 14px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  background: var(--soft);
+}
+.panswers.long {
+  flex-direction: column;
+}
+.panswers.long button {
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pfield {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  margin-bottom: 7px;
+  padding: 4px;
+  border-radius: 23px;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tf) 26%, transparent);
+}
+.pfield textarea,
+.pfield input:not([type=file]) {
+  flex: 1;
+  height: 38px;
+  padding: 8px 6px;
+  border: 0;
+  outline: 0;
+  resize: none;
+  background: none;
+  color: var(--tf);
+  caret-color: var(--act);
+  font: 400 17px/22px -apple-system, Inter, sans-serif;
+}
+.pfield .pline {
+  font: 500 16px/22px var(--code);
+}
+.pfield ::placeholder {
+  color: color-mix(in srgb, var(--tf) 62%, var(--tb));
+  opacity: 1;
+}
+.as-password input:not([type=file]) {
+  padding-left: 14px;
+}
+.pfield .gone {
+  display: none;
+}
+/* It keeps the keyboard open, and nobody sees it. */
+.tkeyb .ghost {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+.pside,
+.psend {
+  position: relative;
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 50%;
+}
+.pside {
+  color: var(--quiet);
+}
+.pside input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.psend {
+  background: var(--act);
+  color: var(--acti);
+}
+.psaved {
+  position: absolute;
+  z-index: 4;
+  left: 8px;
+  right: 8px;
+  bottom: 100%;
+  max-height: min(46vh, var(--seen, 100vh) - 130px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  border-radius: 16px;
+  background: var(--lift);
+  box-shadow: 0 0 0 1px var(--rule), 0 16px 40px rgba(0, 0, 0, 0.35);
+}
+.psaved > * {
+  display: block;
+  width: 100%;
+  padding: 10px 16px;
+  text-align: left;
+  font-size: 16px;
+}
+.psaved > * + * {
+  border-top: 1px solid var(--rule);
+}
+.psaved b {
+  display: block;
+  font-weight: 600;
+}
+.psaved code {
+  display: block;
+  padding: 0;
+  background: none;
+  font: 400 13px var(--code);
+  color: var(--quiet);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.psaved a {
+  color: var(--act);
+  font-weight: 600;
+}
+/* Under the keyboard too: what is seen of it goes up and down with it. */
+.twin.typing {
+  position: fixed;
+  z-index: 9;
+  inset: 0;
+  max-width: none;
+  padding-top: calc(var(--above, 0px) + env(safe-area-inset-top));
+  padding-bottom: max(var(--keys, 0px), env(safe-area-inset-bottom));
+  border-radius: 0;
+}
+/* The tabs have left by the top. */
+.typing .tt {
+  position: absolute;
+  inset: calc(var(--above, 0px) - 42px) env(safe-area-inset-right) auto env(safe-area-inset-left);
+  margin: 0;
+}
+.typing:not(.moving) .tt {
+  visibility: hidden;
+}
+.wide:not(.typing) .tkeyb {
+  padding-bottom: calc(7px + env(safe-area-inset-bottom));
+}
+.wide .tt {
+  margin-top: env(safe-area-inset-top);
+}
+
+/* From the top of the other pages */
+.twin.quick {
+  position: fixed;
+  z-index: 12;
+  inset: 0 0 auto;
+  max-width: none;
+  height: min(52vh, 560px);
+  border-radius: 0 0 14px 14px;
+  animation: fall 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+}
+@keyframes fall {
+  from {
+    transform: translateY(-100%);
+  }
+}
+
+/* What opens over the screen comes from the side of what was pressed. */
+.pout {
+  animation: near 0.2s var(--move);
+}
+.psaved {
+  animation: rise 0.22s var(--move);
+}
+.tcover {
+  animation: in 0.2s;
+}
+.tcover .plist {
+  animation: drop-in 0.24s var(--move);
+}
+@keyframes near {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+@keyframes drop-in {
+  from {
+    transform: translateY(-14px);
+  }
+}
+.leaving,
+.leaving .plist {
+  animation: none;
+}
+
+/* A phone on its side: over the keyboard, there is only room for the text and the field. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .typing .chips:not(.ctrl),
+  .typing .pfield:not(.ghost) ~ .krow {
+    display: none;
+  }
+  .pfield textarea {
+    max-height: 60px;
+  }
+}
+
+@media (hover: hover) {
+  .tbtn:hover:not([disabled]),
+  .tx2:hover,
+  .ttab:hover,
+  .plist div > button[aria-expanded]:hover,
+  .pout button:hover {
+    background: var(--soft);
+  }
+  .ttab:hover .tx2,
+  .tx2:focus-visible {
+    opacity: 1;
+  }
+}
+@media (max-width: 699px) {
+  .split,
+  .tx2 {
+    display: none;
+  }
+  .ttab button:first-child {
+    position: relative;
+    padding: 0 12px;
+  }
+  .tbtn {
+    width: 40px;
+    height: 40px;
+  }
+  /* As easy to touch as the others, without looking bigger. */
+  .ttab button:first-child::after,
+  .tbtn::after,
+  .chips button::after {
+    content: "";
+    position: absolute;
+    inset: -6px 0;
+  }
+  .chips button {
+    position: relative;
+  }
+  .tbtn::after {
+    inset: -2px;
+  }
+  .plist div > button[aria-expanded],
+  .plist > p {
+    font-size: 16px;
+  }
+  .tacts button {
+    height: 42px;
+  }
+  .tstart {
+    padding-top: 0;
+  }
+  .tend {
+    right: 12px;
+    width: 44px;
+    height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .twin.quick,
+  .pout,
+  .psaved,
+  .tcover,
+  .tcover .plist {
+    animation: none;
+  }
+}

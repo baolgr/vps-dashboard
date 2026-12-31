@@ -1,0 +1,58 @@
+# Looks for a process of Codex and for the dates of its session files, without opening them: every 2 min, every 10 s when
+# someone looks at the page.
+[Unit]
+Description=VPS dashboard: Codex collector
+# It never gives up: a full disk or a slow start must not leave the page without this source.
+StartLimitIntervalSec=0
+
+[Service]
+Type=exec
+# The account of Codex, the only one that can see its files. The group lets the site read the summary.
+User=research
+Group=vps-dashboard
+ExecStart=/usr/bin/bash /opt/vps-dashboard/current/collect.sh vps_dashboard.domains.agents.codex_collector \
+  /run/vps-dashboard/codex 10 110
+Environment=PYTHONPATH=/opt/vps-dashboard/current/lib
+Environment=VPS_DASHBOARD_SUMMARIES_DIR=/run/vps-dashboard VPS_DASHBOARD_STATE_DIR=/var/lib/vps-dashboard
+# Without the tables of a language, the waiting shell takes 0.3 MB instead of 0.6.
+Environment=LC_ALL=C
+# The summary is removed when the collector stops: the page then says that it has no answer.
+RuntimeDirectory=vps-dashboard/codex
+RuntimeDirectoryMode=0750
+RuntimeDirectoryPreserve=restart
+Restart=always
+RestartSec=10s
+RestartSteps=4
+RestartMaxDelaySec=160s
+MemoryMax=100M
+TasksMax=32
+
+# Of the home directory, only the sessions: not the ChatGPT token.
+ProtectHome=tmpfs
+BindReadOnlyPaths=-/home/research/.codex/sessions
+# No ProtectProc=: the group is not the one of Codex, so it would hide its process, and Codex would look closed.
+UMask=0027
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+RestrictAddressFamilies=none
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+
+[Install]
+WantedBy=multi-user.target

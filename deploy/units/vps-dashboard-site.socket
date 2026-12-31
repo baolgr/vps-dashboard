@@ -1,0 +1,15 @@
+# Only root can open this socket, so only tailscaled can send requests to the site.
+[Unit]
+Description=VPS dashboard: entry of the site, for tailscaled only
+
+[Socket]
+ListenStream=/run/vps-dashboard-site.sock
+SocketUser=root
+SocketGroup=root
+SocketMode=0600
+# A site that fails at each start is tried again at this rate, instead of closing the socket for good.
+PollLimitIntervalSec=10s
+PollLimitBurst=10
+
+[Install]
+WantedBy=sockets.target

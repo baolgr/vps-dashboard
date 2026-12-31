@@ -1,0 +1,3220 @@
+/* One accent for actions, saturated colours only for states, five text sizes. */
+@font-face {
+  font-family: Inter;
+  font-weight: 100 900;
+  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2");
+  font-display: swap;
+}
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f7fafb, #071117);
+  --ink: light-dark(#13212b, #f4f6f3);
+  --mut: light-dark(#45565f, #a9b9be);
+  --link: light-dark(#074a91, #93d2ff);
+  --sel: light-dark(rgba(19, 33, 43, 0.08), rgba(255, 255, 255, 0.1));
+  --hov: light-dark(rgba(19, 33, 43, 0.045), rgba(255, 255, 255, 0.055));
+  --on: light-dark(#fff, rgba(255, 255, 255, 0.2));
+  --hr: light-dark(rgba(19, 33, 43, 0.11), rgba(255, 255, 255, 0.11));
+  --bad: light-dark(#b3261e, #ff9384);
+  --ok: light-dark(#17704a, #8fe9b8);
+  --wait: light-dark(#8f5600, #ffc862);
+  --red: #ff4d3a;
+  --amber: #ffae1a;
+  --win: light-dark(#3392e8, #a5dcff);
+  --line: light-dark(#2478cf, #a5dcff);
+  --mint: light-dark(#23a565, #8fe9b8);
+  --open: light-dark(#a6dcc0, #3f7a64);
+  --you: light-dark(#f79a1e, #ffb340);
+  --res: light-dark(#a9d1f2, #41677c);
+  --no: light-dark(#d3e2ea, #22404c);
+  --nav: light-dark(#2b3d47, #c3cfd2);
+  --pill: light-dark(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.11));
+  --quay: light-dark(#dfe3df, #152830);
+  --code: light-dark(#eaf0f2, #0f1d25);
+  --add: light-dark(rgba(35, 165, 101, 0.14), rgba(143, 233, 184, 0.13));
+  --del: light-dark(rgba(255, 77, 58, 0.12), rgba(255, 120, 100, 0.15));
+  --term: light-dark(#fcfbf7, #0d1a22);
+  /* As fast as the finger, then slower and slower: the movement of iOS. */
+  --move: cubic-bezier(0.32, 0.72, 0, 1);
+  /* The height of the navigation: the sky has one colour behind it, and Safari continues that colour
+     above the page. */
+  --bar: 57px;
+  --top: light-dark(#7cc3f3, #040a12);
+  /* By day the first one covers the others, at night it is not there. */
+  --sky: linear-gradient(light-dark(#7cc3f3, transparent) var(--bar), light-dark(#a9dbf8, transparent) 34%, light-dark(#d3eefb, transparent) 62%, light-dark(#fbf4e6, transparent) 100%), radial-gradient(70% 46% at 50% 100%, rgba(232, 147, 72, 0.5), rgba(180, 110, 66, 0.2) 55%, transparent), linear-gradient(#040a12 var(--bar), #091825 40%, #123039 78%, #23434a);
+  --sea: linear-gradient(light-dark(#a9dbe9, transparent), light-dark(#c9e8f0, transparent) 45%, light-dark(#f7fafb, transparent)), linear-gradient(#16303a, #0c1e27 50%, #071117);
+}
+:root[data-theme=light] {
+  color-scheme: light;
+}
+:root[data-theme=dark] {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+ul {
+  list-style: none;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+em,
+i {
+  font-style: normal;
+}
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+a,
+summary {
+  -webkit-tap-highlight-color: transparent;
+}
+/* What is seen beyond the ends of the page, and under the bars of Safari. The page paints itself:
+   Safari would lay the colour of the body on top of this one. */
+html {
+  overflow-y: scroll;
+  overflow-anchor: none; /* what is read stays in place by our own means: Safari has none */
+  scrollbar-gutter: stable;
+  touch-action: manipulation; /* two quick presses are two presses, not a zoom */
+  background: var(--bg);
+}
+html:has(.bar[data-over=top]) {
+  background: var(--top);
+}
+html:has(.twin.wide, .twin.typing) {
+  background: var(--term);
+}
+html:has(dialog[open], .tp) {
+  overflow: hidden;
+}
+html:has(.tp) {
+  overscroll-behavior: none;
+}
+#app {
+  min-height: 100vh;
+  background: var(--bg);
+}
+#app:has(.tp) {
+  min-height: 0;
+}
+body {
+  font: 400 16px/1.45 -apple-system, Inter, sans-serif;
+  letter-spacing: -0.006em;
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+:focus-visible {
+  outline: 2px solid var(--line);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+h1:focus-visible,
+h2:focus-visible {
+  outline: 0;
+}
+.say {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Navigation: quiet, always within reach. It has the colour of the sky, then of the page: never
+   none, or Safari would keep the one before. */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 8;
+  height: 0;
+}
+.bar nav {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  justify-content: center;
+  height: var(--bar);
+  padding: 6px 12px;
+  border-bottom: 1px solid transparent;
+  background: var(--top);
+  transition: background-color 0.2s, border-color 0.2s;
+}
+.bar[data-over=page] nav {
+  background: var(--bg);
+  border-color: var(--hr);
+}
+/* While the sky goes under it, it has no edge. */
+.bar nav::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: var(--bar) 0 auto;
+  height: 14px;
+  background: linear-gradient(var(--top), transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.bar[data-over=sky] nav::after {
+  opacity: 1;
+}
+nav a {
+  position: relative;
+  padding: 0 15px;
+  line-height: 44px;
+  font-size: 15px;
+  white-space: nowrap;
+  color: var(--nav);
+}
+nav a[aria-current] {
+  color: var(--ink);
+  font-weight: 600;
+}
+/* Under all the words, also those that it goes by. */
+.pill,
+.thumb {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+}
+.pill {
+  inset: 6px 0;
+  border-radius: 99px;
+  background: var(--sel);
+}
+nav a i:not(.pill) {
+  position: absolute;
+  top: 11px;
+  right: 5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+/* Top of the page: the conclusion, what waits for you, then the city */
+.top {
+  position: relative;
+}
+.sc {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.sc::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--q);
+  background: var(--sky);
+}
+header {
+  position: relative;
+  z-index: 3;
+  text-align: center;
+  padding: 70px 24px 4px;
+}
+h1 {
+  font-size: 50px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  margin-bottom: 8px;
+  text-wrap: balance;
+  outline: 0;
+}
+.d h1 {
+  font-size: 42px;
+  margin-bottom: 6px;
+}
+.d h1,
+.d .lead {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.d h1 {
+  padding-bottom: 0.12em;
+  margin-bottom: calc(6px - 0.12em);
+}
+.lead {
+  color: var(--nav);
+  font-size: 17px;
+  line-height: 25px;
+}
+/* The line keeps its place while its words come. */
+.lead:empty::before {
+  content: "\200b";
+}
+.dot {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.bad {
+  background: var(--red);
+}
+.wait {
+  background: var(--amber);
+}
+.old {
+  border: 2px solid var(--mut);
+}
+.als {
+  display: inline-grid;
+  max-width: 100%;
+}
+.als li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 8px minmax(0, auto) minmax(max-content, 1fr) auto;
+  gap: 0 10px;
+  align-items: center;
+  text-align: left;
+  font-size: 17px;
+  min-height: 34px;
+}
+.als li > a,
+.als li > b {
+  display: flex;
+  font-weight: 600;
+  max-width: 440px;
+}
+.als li > span {
+  color: var(--nav);
+}
+.grp .als li > span {
+  color: var(--mut);
+}
+.als button,
+.act {
+  color: var(--link);
+  font-weight: 600;
+  min-height: 36px;
+  padding: 0 0 0 14px;
+}
+.als button,
+.tick {
+  position: relative;
+  z-index: 1;
+  padding: 0 14px;
+  margin-left: 8px;
+  font-size: 15px;
+}
+.tick {
+  color: var(--link);
+  font-weight: 600;
+  min-height: 36px;
+  margin: -6px 0;
+}
+.als button::before,
+.tick::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  margin: auto 0;
+  height: 28px;
+  border-radius: 99px;
+  background: var(--pill);
+}
+.grp .als button::before,
+.tick::before {
+  background: var(--sel);
+}
+.mid {
+  display: flex;
+}
+.mid > :first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 1.4em;
+}
+.mid > * {
+  white-space: pre;
+}
+.mid > :last-child {
+  flex: none;
+}
+.als li > .wr,
+.lost a {
+  display: block;
+  overflow-wrap: anywhere;
+}
+u,
+q {
+  text-decoration: none;
+  quotes: none;
+  white-space: pre;
+}
+q::before,
+q::after {
+  content: none;
+}
+u {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 1.4em;
+}
+q {
+  flex: none;
+}
+.more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 12px;
+  font-weight: 600;
+  color: var(--link);
+}
+.go::after {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 1.8px 1.8px 0 0;
+  transform: rotate(45deg);
+  margin-left: 9px;
+}
+
+/* The city */
+.in {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+.px {
+  position: absolute;
+  image-rendering: pixelated;
+}
+.water {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--sea);
+}
+.moonlight {
+  position: absolute;
+  width: 460px;
+  height: 460px;
+  margin: -230px;
+  border-radius: 50%;
+  background: radial-gradient(rgba(255, 226, 160, 0.3), rgba(255, 206, 130, 0.1) 38%, transparent 68%);
+}
+.beacon {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin: -4px;
+  border-radius: 50%;
+}
+.beacon.bad {
+  box-shadow: 0 0 16px 6px rgba(255, 81, 64, 0.5);
+}
+.beacon.wait {
+  box-shadow: 0 0 16px 6px rgba(255, 181, 46, 0.45);
+}
+.beacon.old {
+  background: var(--bg);
+}
+.taxi {
+  position: absolute;
+}
+.trail {
+  position: absolute;
+  background: linear-gradient(90deg, transparent, rgba(255, 110, 70, 0.55));
+}
+
+@keyframes tx {
+  from {
+    transform: translateX(var(--from));
+  }
+  to {
+    transform: translateX(var(--to));
+  }
+}
+
+.door {
+  position: absolute;
+  z-index: 4;
+}
+
+/* Home: one block under each building */
+.cs {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 56px;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 12px 40px 12px;
+}
+.col {
+  position: relative;
+}
+h2 {
+  font-size: 15px;
+  font-weight: 600;
+}
+.l {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.018em;
+  line-height: 1.35;
+  margin-bottom: 4px;
+}
+.l .dot {
+  margin-top: 2px;
+}
+.l span {
+  display: flex;
+  overflow: hidden;
+}
+.rows li + li {
+  border-top: 1px solid var(--hr);
+}
+.rows li > * {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+}
+.rows b {
+  font-weight: 400;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sub {
+  color: var(--mut);
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nw {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  height: 1.5em;
+  overflow: hidden;
+  min-width: 0;
+}
+.nw,
+.n {
+  align-content: flex-start;
+}
+.nw > b {
+  max-width: 100%;
+  line-height: 1.5;
+}
+.rows em {
+  flex: none;
+  margin-left: auto;
+  font-weight: 600;
+  white-space: nowrap;
+}
+/* All of a block, or of a row, leads where its link does. What else is pressed in it is above. */
+.col h2 a::after,
+.als a::after,
+.side li a::after,
+.reach::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.rows a,
+.all {
+  position: relative;
+  z-index: 1;
+}
+/* It lights up under the mouse, and more when it is pressed: a moment later for a finger, that may
+   only be about to scroll. */
+.col::before,
+.rows a::before,
+.all::before,
+summary::before,
+.als li::before,
+.side li::before,
+.who > .r::before {
+  content: "";
+  position: absolute;
+  inset: 0 -10px;
+  border-radius: 10px;
+  background: var(--hov);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+.col::before {
+  z-index: -1;
+}
+.col::before,
+.col h2 a::after {
+  inset: -8px -20px -6px;
+  border-radius: 20px;
+}
+.stale .rows b,
+.stale .rows em {
+  color: var(--mut);
+}
+.stale .sw,
+.stale .tx {
+  opacity: 0.5;
+  pointer-events: none; /* this puts it over the link of its block, which gets the press */
+}
+.tw {
+  color: var(--wait);
+}
+.tb {
+  color: var(--bad);
+}
+.sw {
+  flex: none;
+  width: 16px;
+  height: 12px;
+  border-radius: 1px;
+  background: var(--no);
+}
+.sq {
+  width: 10px;
+  height: 10px;
+  margin: 0 3px;
+}
+.sw.blue {
+  background: var(--win);
+}
+.sw.res {
+  background: var(--res);
+}
+.sw.work {
+  background: var(--mint);
+}
+.sw.you {
+  background: var(--you);
+}
+.sw.open {
+  background: var(--open);
+}
+.sw.nil {
+  background: none;
+}
+.tx {
+  flex: none;
+  width: 24px;
+  height: 11px;
+  margin: 0 -4px;
+  image-rendering: pixelated;
+}
+.all {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+  width: 100%;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--link);
+  border-top: 1px solid var(--hr);
+}
+.fresh {
+  grid-column: 2;
+  text-align: center;
+  color: var(--mut);
+  font-size: 14px;
+}
+.fresh span {
+  display: inline-block;
+}
+
+/* Detail pages */
+.pg {
+  position: relative;
+  z-index: 3;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 18px 40px 64px;
+}
+.pg.two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 0 72px;
+  align-items: start;
+}
+.grp {
+  margin-bottom: 34px;
+}
+.gh {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+.grp > h2,
+.gh h2,
+.hd h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 21px;
+  letter-spacing: -0.018em;
+  line-height: 1.35;
+}
+.grp > h2 {
+  margin-bottom: 6px;
+}
+.grp > h2 small,
+.gh h2 small,
+.hd h2 small {
+  font-size: inherit;
+  font-weight: 400;
+  color: var(--mut);
+}
+.gh h2 .tx {
+  margin: 0;
+}
+.it {
+  border-top: 1px solid var(--hr);
+}
+.it > summary,
+.it > div.r {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 118px 12px;
+  gap: 0 18px;
+  align-items: center;
+  min-height: 48px;
+  padding: 11px 0; /* seen when a name takes several lines */
+  list-style: none;
+}
+summary {
+  cursor: pointer;
+}
+/* Under the navigation */
+summary,
+[data-id] {
+  scroll-margin: calc(var(--bar) + 14px) 0 24px;
+}
+/* The title of an open row stays there while its text goes by: it closes from anywhere. */
+.it.on > summary {
+  position: sticky;
+  top: var(--bar);
+}
+.it.on > summary,
+.it.away > summary {
+  z-index: 1;
+  background: var(--bg);
+}
+.it.away {
+  position: relative;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+.n {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.n {
+  flex-wrap: wrap;
+  gap: 0 8px;
+  height: 1.6em;
+  overflow: hidden;
+}
+/* Beside the first line of a title, whatever its number of lines. */
+.n > .sw {
+  align-self: flex-start;
+  margin: calc(0.8em - 6px) 2px 0 0;
+}
+.n > b {
+  max-width: 100%;
+  line-height: 1.6;
+}
+.n > .sw ~ b {
+  max-width: calc(100% - 28px);
+}
+.n b {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.four > summary {
+  grid-template-columns: minmax(0, 1fr) auto 72px 92px 12px;
+}
+.job > summary:has(.tick) {
+  grid-template-columns: minmax(0, 1fr) auto 118px auto 12px;
+}
+/* An open row has the button at its end. */
+.job.on > summary:has(.tick) {
+  grid-template-columns: minmax(0, 1fr) auto 118px 12px;
+}
+.on > summary .tick {
+  display: none;
+}
+.st {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.flat > summary,
+.cmdrow > summary {
+  grid-template-columns: minmax(0, 1fr) auto 12px;
+}
+.it.flat > div.r {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.it.who > div.r {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.it.who > div.r:has(.reach) {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+.reach {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 36px;
+  margin: -6px -11px -6px 0;
+  color: var(--link);
+}
+.it.err > div.r {
+  grid-template-columns: minmax(0, 1fr) auto 124px;
+}
+/* These rows do not open: a long name is whole here or nowhere. */
+.who .n {
+  flex-wrap: nowrap;
+  height: auto;
+}
+.who .sub {
+  flex: none;
+}
+.who .n b,
+.who .mid > * {
+  white-space: normal;
+}
+.who .mid {
+  display: inline;
+}
+.st.tb {
+  font-size: 15px;
+}
+.st.no,
+.c.no {
+  font-weight: 400;
+  font-size: 15px;
+  color: var(--mut);
+}
+.c {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.w {
+  color: var(--mut);
+  font-size: 15px;
+  text-align: right;
+  white-space: nowrap;
+}
+summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: solid var(--mut);
+  border-width: 0 1.8px 1.8px 0;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.3s var(--move);
+}
+details[open]:not(.away) > summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+.on > summary .n {
+  height: auto;
+}
+.on > summary .mid {
+  display: inline;
+}
+.on > summary .sub {
+  margin-left: 0;
+}
+.on > summary .mid > * {
+  white-space: normal;
+}
+.on > summary .n > * {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.bod > div {
+  padding: 2px 0 22px;
+}
+/* While it opens or closes: see glide.ts. */
+.rolls {
+  overflow: clip;
+}
+.away > .bod {
+  position: absolute;
+  inset: 100% 0 auto;
+}
+/* The last row of a page: what closes does not hold its end. */
+main:has(.away) {
+  overflow-y: clip;
+}
+
+@keyframes in {
+  from {
+    opacity: 0;
+  }
+}
+
+.run {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--mut);
+  font-size: 15px;
+  white-space: nowrap;
+}
+.bar2 {
+  display: block;
+  width: 84px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--no);
+  overflow: hidden;
+}
+.bar2 i {
+  display: block;
+  float: left;
+  height: 100%;
+  background: var(--win);
+}
+.bar2 i + i {
+  background: var(--res);
+}
+dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 34px;
+  margin: 4px 0 16px;
+}
+dd small {
+  font-size: 14px;
+  font-weight: 400;
+}
+dd small.tw {
+  font-weight: 600;
+  display: block;
+}
+.fx {
+  margin: 2px 0 18px;
+}
+.fx dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 187px));
+  gap: 12px 20px;
+  margin: 0;
+  padding: 10px 0;
+}
+.fx dl + dl {
+  border-top: 1px solid var(--hr);
+}
+.fx .wide {
+  grid-column: span 2;
+}
+.fx dd,
+.fx dt {
+  overflow-wrap: anywhere;
+}
+.fx .bar2 {
+  width: 100%;
+  max-width: 230px;
+  margin: 6px 0 2px;
+}
+.ad {
+  color: var(--ok);
+  white-space: nowrap;
+}
+.de {
+  color: var(--bad);
+  white-space: nowrap;
+}
+dt {
+  color: var(--mut);
+  font-size: 14px;
+}
+dd {
+  font-weight: 600;
+}
+.why {
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+  max-width: 64ch;
+}
+.why:last-child {
+  margin-bottom: 0;
+}
+.cap {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+  color: var(--mut);
+}
+.cap .act {
+  font-size: 14px;
+}
+pre {
+  font: 13px/1.55 ui-monospace, "SF Mono", Menlo, monospace;
+  letter-spacing: 0;
+  background: var(--code);
+  border-radius: 12px;
+  padding: 12px 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain; /* or the end of a line would go back in the history */
+}
+pre span {
+  display: block;
+  padding: 0 16px;
+  min-width: max-content;
+}
+pre .p {
+  background: var(--add);
+}
+pre .m {
+  background: var(--del);
+}
+pre .h {
+  color: var(--mut);
+}
+pre .e {
+  color: var(--bad);
+  font-weight: 600;
+}
+.side li {
+  position: relative;
+  padding: 12px 0;
+  border-top: 1px solid var(--hr);
+}
+.side .t {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+}
+.side .t b {
+  font-weight: 600;
+  max-width: 100%;
+  overflow: hidden;
+}
+.side .bar2 {
+  width: 100%;
+  margin: 8px 0 7px;
+}
+.side small {
+  display: block;
+  color: var(--mut);
+  font-size: 14px;
+}
+.side small.tw {
+  color: var(--wait);
+  font-weight: 600;
+}
+.free .bar2 {
+  background: none;
+}
+.free .bar2 i {
+  border-radius: 3px;
+}
+.side ul + h2 {
+  margin-top: 26px;
+}
+.side .t > span {
+  white-space: nowrap;
+  flex: none;
+  margin-left: auto; /* also on a line of its own, under a long name */
+}
+.side h2 {
+  display: flex;
+  gap: 10px;
+  line-height: 1.35;
+  margin-bottom: 6px;
+  font-size: 21px;
+  letter-spacing: -0.018em;
+}
+.hd {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px 20px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.seg {
+  position: relative;
+  z-index: 0;
+  display: inline-flex;
+  border-radius: 99px;
+  padding: 2px;
+  background: var(--sel);
+}
+.seg button {
+  position: relative;
+  padding: 0 14px;
+  min-height: 32px;
+  border-radius: 99px;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.thumb {
+  border-radius: 99px;
+  background: var(--on);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+.cv2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px 72px;
+  margin-bottom: 44px;
+}
+.val {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.018em;
+}
+.val b {
+  font-weight: 600;
+}
+.val small {
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--mut);
+  letter-spacing: 0;
+}
+.plot {
+  position: relative;
+  height: 184px;
+  margin-top: 10px;
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+.plot svg {
+  position: absolute;
+  inset: 0 48px 26px 0;
+  width: calc(100% - 48px);
+  height: 158px;
+  overflow: visible;
+}
+.plot span {
+  position: absolute;
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--mut);
+  white-space: nowrap;
+}
+.gd {
+  stroke: var(--hr);
+  vector-effect: non-scaling-stroke;
+}
+.cl {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+}
+.ca {
+  fill: var(--line);
+  opacity: 0.13;
+}
+.pt {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  margin: -6px;
+  border-radius: 50%;
+  background: var(--line);
+  border: 2px solid var(--bg);
+}
+.vl {
+  position: absolute;
+  top: 0;
+  height: 158px;
+  width: 1px;
+  background: var(--mut);
+  opacity: 0.5;
+}
+/* A part of the page that an address can name lights up when it leads there, as a row does. */
+.grp[data-id],
+.gate {
+  position: relative;
+}
+.grp[data-id]::before,
+.gate::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -10px -14px;
+  border-radius: 16px;
+  background: var(--hov);
+  opacity: 0;
+}
+
+.none {
+  color: var(--mut);
+  padding: 12px 0;
+  border-top: 1px solid var(--hr);
+}
+.toast {
+  position: fixed;
+  z-index: 20;
+  left: 50%;
+  bottom: 76px;
+  transform: translate(-50%, calc(-1 * var(--keys, 0px)));
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  width: max-content;
+  max-width: min(560px, calc(100vw - 24px));
+  padding: 10px 18px;
+  border-radius: 22px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 15px;
+  line-height: 1.35;
+  cursor: pointer; /* a press puts it away */
+  animation: rise 0.3s var(--move);
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+.toast span {
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.toast:has(button) {
+  padding: 4px 8px 4px 18px;
+}
+.toast button {
+  font-weight: 600;
+  min-height: 44px;
+  padding: 0 12px;
+}
+
+h3 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--mut);
+  padding: 18px 0 4px;
+}
+.grp .als {
+  display: block;
+}
+.grp .als li {
+  grid-template-columns: 8px minmax(0, 1fr) auto auto;
+  gap: 0 14px;
+  min-height: 48px;
+  padding: 5px 0;
+  border-top: 1px solid var(--hr);
+  font-size: 16px;
+}
+/* No empty column at the right of the alerts that are over. */
+.grp .als:not(.told) li:not(:has(button)) {
+  grid-template-columns: 8px minmax(0, 1fr) auto;
+}
+.grp .als li > a,
+.grp .als li > b {
+  max-width: none;
+}
+.grp .als li > span {
+  font-size: 15px;
+}
+
+@media (hover: hover) {
+  .col:has(h2 a:hover)::before,
+  .rows a:hover::before,
+  .all:hover::before,
+  summary:hover::before,
+  .als li:has(a:hover)::before,
+  .side li:has(a:hover)::before,
+  .who > .r:has(.reach:hover)::before {
+    opacity: 1;
+    transition-duration: 0.08s;
+  }
+  .more:hover,
+  .act:hover,
+  .als button:hover,
+  .tick:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  nav a:hover {
+    color: var(--ink);
+  }
+  .home:has(.door[data-to=cluster]:hover) .col.cluster::before,
+  .home:has(.door[data-to=mistral]:hover) .col.mistral::before,
+  .home:has(.door[data-to=agents]:hover) .col.agents::before,
+  .home:has(.door[data-to=server]:hover) .col.server::before {
+    opacity: 1;
+  }
+}
+
+.col:has(h2 a:active)::before,
+.rows a:active::before,
+.all:active::before,
+summary:active:not(:has(button:active))::before,
+.als li:has(a:active)::before,
+.side li:has(a:active)::before,
+.who > .r:has(.reach:active)::before {
+  background: var(--sel);
+  opacity: 1;
+  transition: opacity 0.06s 0.05s;
+}
+button:not(.all, .reach):active,
+.more:active,
+.read:active,
+.tools > :active {
+  opacity: 0.55;
+}
+nav a:active {
+  color: var(--ink);
+}
+
+@media (pointer: coarse) {
+  /* A long press on what acts selects no word, and shows no preview of this same page. */
+  nav,
+  button,
+  .go,
+  .it:not(.on) > summary {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  a[href^="#"] {
+    -webkit-touch-callout: none;
+  }
+  .als button,
+  .act,
+  .more,
+  .seg button,
+  .rows li > *,
+  .all {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 1239px) {
+  .cs {
+    grid-template-columns: 1fr 1fr;
+    gap: 34px 56px;
+    padding-top: 22px;
+  }
+  .home .water {
+    border-top: 32px solid var(--quay);
+  }
+  .door {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 600;
+    padding-bottom: 7px;
+  }
+  .moonlight {
+    width: 260px;
+    height: 260px;
+    margin: -130px;
+  }
+  .rows li > *,
+  .all {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 899px) {
+  .pg.two {
+    display: block;
+  }
+  .cv2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 699px) {
+  body {
+    font-size: 17px;
+  }
+  :root {
+    --bar: 53px;
+  }
+  .bar nav {
+    padding: 4px 6px;
+  }
+  /* Never narrower than its word: the pill would not be around it any more. */
+  nav a {
+    flex: none;
+    padding: 0 min(1.55vw, 9px);
+    font-size: min(3.7vw, 15px);
+    letter-spacing: -0.015em;
+  }
+  nav a i:not(.pill) {
+    top: 5px;
+    left: calc(50% - 3px);
+  }
+  /* The last one is only a drawing: the finger also has the edge of the screen. */
+  nav a:last-child::after {
+    content: "";
+    position: absolute;
+    inset: 0 -8px 0 0;
+  }
+  header {
+    padding: 62px 16px 2px;
+  }
+  h1 {
+    font-size: min(8.2vw, 36px);
+    margin-bottom: 6px;
+  }
+  .d h1 {
+    font-size: min(8vw, 34px);
+  }
+  .lead {
+    font-size: 16px;
+  }
+  .als {
+    display: grid;
+  }
+  .als li {
+    grid-template-columns: 8px minmax(0, 1fr) auto;
+    padding: 4px 4px;
+  }
+  .als li > a,
+  .als li > b {
+    max-width: none;
+    min-height: 24px;
+  }
+  .als li > span {
+    grid-column: 2;
+    grid-row: 2;
+    font-size: 15px;
+    line-height: 1.35;
+  }
+  .als button {
+    grid-column: 3;
+    grid-row: 1/3;
+  }
+  .als .dot {
+    align-self: start;
+    margin-top: 9px;
+  }
+  .als button,
+  .act,
+  .more {
+    min-height: 44px;
+  }
+  .cs {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 30px;
+    padding: 20px;
+  }
+  h2 {
+    font-size: 17px;
+  }
+  .l {
+    font-size: 24px;
+  }
+  .sub {
+    font-size: 15px;
+  }
+  .all {
+    font-size: 16px;
+  }
+  .pg {
+    padding: 16px 20px 44px;
+  }
+  .grp .als li {
+    grid-template-columns: 8px minmax(0, 1fr) auto;
+    padding: 9px 0;
+    font-size: 17px;
+  }
+  .it > summary,
+  .it > div.r {
+    grid-template-columns: minmax(0, 1fr) auto 10px;
+    gap: 0 12px;
+    padding: 9px 0;
+    min-height: 64px;
+  }
+  .n {
+    grid-column: 1/2;
+  }
+  .st {
+    grid-column: 2;
+  }
+  .four > summary,
+  .job > summary:has(.tick),
+  .job.on > summary:has(.tick) {
+    grid-template-columns: minmax(0, 1fr) auto 10px;
+  }
+  .w {
+    grid-row: 2;
+    grid-column: 1/2;
+    text-align: left;
+  }
+  .c {
+    grid-row: 2;
+    grid-column: 2;
+    font-size: 15px;
+  }
+  .four .c {
+    grid-row: 1;
+    align-self: start;
+    font-size: 17px;
+    line-height: 1.6;
+  }
+  /* A sentence: two lines, then the open row has it whole. */
+  .four .n {
+    height: auto;
+    flex-wrap: nowrap;
+  }
+  .four .n > b {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-height: 1.35;
+    margin: 0.125em 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .four.on .n > b {
+    -webkit-line-clamp: none;
+  }
+  /* Its text is what tells one command from another. */
+  .cmdrow .n {
+    height: auto;
+  }
+  .cmdrow .sub {
+    flex-basis: 100%;
+  }
+  .cmdrow .w {
+    display: none;
+  }
+  .four .st {
+    display: none;
+  }
+  .bare .w {
+    grid-column: 1/3;
+  }
+  .four:not(.bare) .w {
+    grid-column: 1/3;
+    padding-left: 26px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .it > div.r {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .it.flat > summary,
+  .it.flat > div.r {
+    min-height: 52px;
+    padding: 11px 0;
+  }
+  .flat .w {
+    grid-row: 1;
+    grid-column: 2;
+    padding: 0;
+  }
+  .err .n {
+    grid-column: 1/3;
+  }
+  .it.err > div.r {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  summary::after {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: start;
+    margin-top: 9px;
+  }
+  .flat > summary::after {
+    align-self: center;
+    margin-top: 0;
+  }
+  .st {
+    align-self: start;
+    margin-top: 2px;
+  }
+  pre {
+    font-size: 12.5px;
+  }
+  pre span {
+    min-width: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    padding: 0 12px 0 calc(12px + 2ch);
+    text-indent: -2ch;
+  }
+  .seg button {
+    min-height: 38px;
+  }
+  /* As easy to touch as the others, without looking bigger. */
+  .seg button::after {
+    content: "";
+    position: absolute;
+    inset: -3px 0;
+  }
+}
+
+/* A long result: its beginning, then the button that opens the sheet */
+.prose {
+  overflow-wrap: anywhere;
+  font-size: 16px;
+  line-height: 1.55;
+  background: var(--code);
+  border-radius: 12px;
+  padding: 14px 18px;
+}
+.prose p + p,
+.prose math + p {
+  margin-top: 8px;
+}
+.prose .sec + .sec {
+  margin-top: 16px;
+}
+.prose h3,
+.bd h3 {
+  color: var(--ink);
+  font-size: 16px;
+  padding: 0 0 4px;
+}
+math {
+  font-size: 1.12em;
+  margin: 10px 0;
+}
+math[display="block"] {
+  overflow-x: auto;
+}
+.k {
+  display: none;
+}
+.cut {
+  max-height: 240px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 72px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 72px), transparent);
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.read {
+  display: inline-flex;
+  vertical-align: top;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  margin: 12px 10px 0 0;
+  padding: 0 18px;
+  border-radius: 99px;
+  background: var(--sel);
+  color: var(--link);
+  font-weight: 600;
+  font-size: 15px;
+}
+.read.ok {
+  background: var(--link);
+  color: var(--bg);
+}
+.w.tb,
+.w .tb {
+  color: var(--bad);
+}
+.w.tw {
+  color: var(--wait);
+  font-weight: 600;
+}
+.pk p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 14px;
+  padding: 6px 0;
+  font-size: 15px;
+}
+.pk b {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.pk span {
+  color: var(--mut);
+  overflow-wrap: anywhere;
+}
+.pick {
+  position: relative;
+}
+.pick select {
+  appearance: none;
+  font: inherit;
+  font-size: 15px;
+  color: var(--ink);
+  border: 0;
+  border-radius: 10px;
+}
+.pick select {
+  min-height: 36px;
+  padding: 0 34px 0 14px;
+  border-radius: 99px;
+  background: var(--sel);
+  font-size: 14px;
+  font-weight: 500;
+}
+.pick::after {
+  content: "";
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -5px;
+  border: solid var(--mut);
+  border-width: 0 1.6px 1.6px 0;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+/* What is above the page. --from: where it comes from and goes back to, on foot or with the finger;
+   interrupted, it goes back from where it is. */
+.sheet,
+.win,
+.palette {
+  --from: translateY(100%);
+  transition: transform 0.4s var(--move), opacity 0.2s, translate 0.3s var(--move);
+}
+.sheet::backdrop,
+.win::backdrop,
+.palette::backdrop {
+  background: rgba(4, 12, 18, 0.5);
+  opacity: calc(1 - var(--pulled, 0));
+  transition: opacity 0.25s;
+}
+@starting-style {
+  .sheet[open],
+  .win[open],
+  .palette[open] {
+    transform: var(--from);
+    opacity: var(--faint, 1);
+  }
+  .sheet[open]::backdrop,
+  .win[open]::backdrop,
+  .palette[open]::backdrop {
+    opacity: 0;
+  }
+}
+.sheet.out,
+.win.out,
+.palette.out {
+  transform: var(--from);
+  opacity: var(--faint, 1);
+  transition-duration: var(--fall, 0.23s);
+  transition-timing-function: cubic-bezier(0.4, 0, 0.7, 1);
+}
+.sheet.out::backdrop,
+.win.out::backdrop,
+.palette.out::backdrop {
+  opacity: 0;
+  transition-duration: 0.2s;
+}
+.at-once,
+.at-once::backdrop {
+  transition: none;
+}
+/* The finger has it. */
+.held,
+.held::backdrop {
+  transition: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* The sheet */
+.sheet {
+  position: fixed;
+  inset: auto 0 0;
+  margin: 0 auto;
+  width: min(1080px, 100vw);
+  max-width: none;
+  height: calc(100dvh - 28px);
+  max-height: none;
+  border: 0;
+  border-radius: 18px 18px 0 0;
+  background: var(--bg);
+  color: var(--ink);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  box-shadow: 0 0 0 1px light-dark(transparent, var(--hr));
+}
+.sheet[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.sh {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 18px 12px 28px;
+  border-bottom: 1px solid var(--hr);
+}
+.sh > div {
+  flex: 1;
+}
+.sh h2 {
+  font-size: 19px;
+  letter-spacing: -0.012em;
+  line-height: 1.3;
+  outline: 0;
+  overflow-wrap: anywhere;
+}
+.sh p {
+  color: var(--mut);
+  font-size: 14px;
+}
+.sh .act {
+  padding: 0 10px;
+  font-size: 15px;
+}
+.done {
+  position: relative;
+  min-height: 36px;
+  padding: 0 18px;
+  border-radius: 99px;
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 600;
+  font-size: 15px;
+  margin-left: 6px;
+}
+.sb {
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 26px 28px 72px;
+}
+.sb.with {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 0 44px;
+  align-items: start;
+}
+.toc {
+  position: sticky;
+  top: 0;
+  max-height: calc(100dvh - 124px);
+  overflow: auto;
+  font-size: 14px;
+  padding-bottom: 20px;
+}
+.toc summary {
+  display: none;
+}
+.toc ol {
+  list-style: none;
+}
+.toc button {
+  width: 100%;
+  text-align: left;
+  min-height: 32px;
+  color: var(--mut);
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+  padding: 4px 0;
+}
+.bd .prose {
+  background: none;
+  padding: 0;
+  max-width: 68ch;
+  font-size: 17px;
+  line-height: 1.62;
+}
+.bd .prose h3 {
+  font-size: 20px;
+  letter-spacing: -0.015em;
+  padding-bottom: 6px;
+}
+.bd .sec + .sec {
+  margin-top: 30px;
+}
+.bd .sec,
+.bd .fi {
+  scroll-margin-top: 12px;
+}
+.bd .fi {
+  margin-bottom: 26px;
+}
+.bd .fi h3 {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 899px) {
+  .sb.with {
+    display: block;
+  }
+  .toc {
+    position: static;
+    max-height: none;
+    border-radius: 12px;
+    background: var(--code);
+    padding: 0 14px;
+    margin-bottom: 22px;
+  }
+  .toc summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-weight: 600;
+    font-size: 16px;
+    position: relative;
+  }
+  .toc summary small {
+    font-weight: 400;
+    font-size: inherit;
+    color: var(--mut);
+  }
+  .toc summary::after {
+    align-self: center;
+    margin: 0 2px 0 auto;
+  }
+  .toc ol {
+    padding-bottom: 10px;
+  }
+  .toc button {
+    min-height: 44px;
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 699px) {
+  /* The whole screen: the words behind it would be cut in two. */
+  .sheet {
+    inset: 0;
+    width: auto;
+    height: auto;
+    border-radius: 0;
+  }
+  .sheet.held {
+    border-radius: 18px 18px 0 0;
+  }
+  .sh {
+    position: sticky; /* Safari continues its colour above it */
+    top: 0;
+    background: var(--bg);
+    flex-wrap: wrap;
+    padding: 18px 16px 8px 20px;
+    gap: 0 14px;
+  }
+  .sh > div {
+    order: 0;
+    flex: 1 0 calc(100% - 100px);
+  }
+  .sh .done {
+    order: 1;
+  }
+  .sh .act {
+    order: 2;
+    padding: 0;
+    min-width: 44px;
+    text-align: left;
+  }
+  .sb {
+    padding: 18px 20px 60px;
+  }
+  .prose {
+    padding: 12px 14px;
+  }
+  .bd .prose {
+    margin: 0;
+    padding: 0;
+  }
+  .k {
+    display: inline;
+  }
+  .four .sub,
+  .who .sub,
+  .job .sub {
+    display: none;
+  }
+  .job .w {
+    grid-column: 1/3;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  /* Under the state, at the right edge: as easy to touch as the others. */
+  .job:not(.on) > summary:has(.tick) .w {
+    grid-column: 1/2;
+  }
+  .tick {
+    grid-column: 2/4;
+    grid-row: 2;
+    justify-self: end;
+    min-height: 44px;
+    margin: -8px 0;
+  }
+  .who .w {
+    padding-left: 26px;
+  }
+  .who .n {
+    grid-column: 1/2;
+  }
+  .it.who > div.r,
+  .it.who > div.r:has(.reach) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .reach {
+    grid-area: 1/2 / span 2/3;
+    height: 44px;
+  }
+  .read {
+    font-size: 16px;
+  }
+  .fx dl {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px 14px;
+  }
+}
+
+/* Commands */
+.read.grave {
+  color: var(--bad);
+}
+.read.sent {
+  background: none;
+  color: var(--mut);
+  font-weight: 400;
+  padding: 0 4px;
+}
+.plus {
+  position: relative;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(var(--link), var(--link)) center / 12px 2px no-repeat, linear-gradient(var(--link), var(--link)) center / 2px 12px no-repeat, var(--sel);
+}
+/* As easy to touch as the others, without looking bigger. */
+.plus::after,
+.done::after {
+  content: "";
+  position: absolute;
+  inset: -9px -6px -6px; /* what is under it takes two of them */
+}
+.done::after {
+  inset: -4px 0;
+}
+.side .gh {
+  margin-bottom: 0;
+}
+.gh .plus {
+  margin: -2px 0;
+}
+.side .gh h2 {
+  margin-bottom: 0;
+}
+.side .gh + * {
+  margin-top: 6px;
+}
+.new {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 36px;
+  margin-left: auto;
+  padding: 0 16px 0 13px;
+  border-radius: 99px;
+  background: var(--sel);
+  color: var(--link);
+  font-size: 15px;
+  font-weight: 600;
+}
+.new::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background: linear-gradient(currentColor, currentColor) center / 12px 2px no-repeat, linear-gradient(currentColor, currentColor) center / 2px 12px no-repeat;
+}
+.gone {
+  color: var(--mut);
+  margin-bottom: 26px;
+}
+.gone a {
+  color: var(--link);
+  font-weight: 600;
+}
+.acts {
+  display: flex;
+  gap: 22px;
+}
+.acts .act {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  font-size: 14px;
+}
+.acts button {
+  position: relative;
+  z-index: 1;
+}
+.act[disabled] {
+  opacity: 0.5;
+}
+.sent-now {
+  color: var(--mut);
+  font-size: 15px;
+}
+.gate {
+  margin-top: 30px;
+}
+.gate p {
+  color: var(--mut);
+  font-size: 15px;
+}
+.last-word {
+  display: flex;
+  justify-content: center;
+  padding-top: 40px;
+}
+.last-word .act {
+  color: var(--mut);
+  font-weight: 400;
+  font-size: 15px;
+  padding: 0 14px;
+}
+
+/* History */
+.tabs {
+  grid-column: 1/-1;
+  margin-bottom: 24px;
+}
+.sift {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+.sift .seg {
+  margin-left: auto;
+}
+.sum {
+  color: var(--mut);
+  margin-bottom: 4px;
+}
+.told small {
+  display: block;
+  font-size: 15px;
+  font-weight: 400;
+}
+.grp .told li:not(.day) {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 0;
+}
+.told a {
+  padding: 10px 0;
+}
+
+/* The end of a page: a text in the middle; the search, the settings, day or night at the right */
+.ft {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(44px, 1fr);
+  align-items: center;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 0 40px calc(22px + env(safe-area-inset-bottom));
+}
+.home .ft {
+  max-width: 1280px;
+}
+.tools {
+  grid-column: 3;
+  justify-self: end;
+  display: flex;
+  margin-right: -15px; /* the drawing, not the button, ends with the text above */
+}
+.tools > * {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--mut);
+}
+@media (hover: hover) {
+  .tools > :hover {
+    color: var(--ink);
+  }
+}
+@media (max-width: 699px) {
+  .ft {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 12px;
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+  .fresh {
+    grid-column: 1;
+    text-align: left;
+    line-height: 1.35;
+  }
+  .tools {
+    grid-column: 2;
+  }
+}
+
+/* A window that asks something */
+.win {
+  --from: scale(0.96);
+  --faint: 0;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(540px, calc(100vw - 32px));
+  height: fit-content;
+  max-height: calc(var(--seen, 100dvh) - 48px);
+  max-width: none;
+  border: 0;
+  border-radius: 20px;
+  background: var(--bg);
+  color: var(--ink);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding: 60px 0 calc(var(--ends, 80px) + 10px); /* its title, and its buttons */
+  box-shadow: 0 24px 70px rgba(4, 12, 18, 0.35), 0 0 0 1px light-dark(transparent, var(--hr));
+}
+
+.wb {
+  --side: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 26px var(--side) 20px;
+}
+.wb h2 {
+  font-size: 23px;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  outline: 0;
+  overflow-wrap: anywhere;
+}
+.wb > p {
+  overflow-wrap: anywhere;
+}
+.wb .oops {
+  color: var(--bad);
+  font-weight: 600;
+}
+.wb .oops:empty {
+  display: none;
+}
+.wait-for {
+  color: var(--mut);
+}
+.fate {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 24px;
+  border-top: 1px solid var(--hr);
+  padding-top: 12px;
+}
+.fate h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 0 4px;
+}
+.fate h3::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 1px;
+  background: var(--mint);
+}
+.fate .stop h3::before {
+  background: var(--red);
+}
+.fate li {
+  padding: 3px 0;
+  overflow-wrap: anywhere;
+}
+.ends {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin: 2px calc(-1 * var(--side)) -20px;
+  padding: 12px var(--side) 20px;
+  border-top: 1px solid var(--hr);
+  background: var(--bg);
+}
+/* This line is seen while a part of the window is behind the buttons: at the end, it is covered. */
+.wb > :nth-last-child(2) {
+  position: relative;
+}
+.wb > :nth-last-child(2)::after {
+  content: "";
+  position: absolute;
+  inset: calc(100% + 16px) calc(-1 * var(--side)) auto;
+  z-index: 2;
+  height: 1px;
+  background: var(--bg);
+}
+.ends button {
+  min-height: 42px;
+  padding: 0 20px;
+  border-radius: 99px;
+  font-weight: 600;
+  font-size: 16px;
+}
+.ends .tb {
+  margin-right: auto;
+}
+.soft {
+  background: var(--sel);
+}
+.main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  background: var(--link);
+  color: var(--bg);
+}
+.main.grave {
+  background: var(--bad);
+}
+.main[disabled] {
+  opacity: 0.45;
+  cursor: default;
+}
+.main:has(.busy) {
+  opacity: 0.8;
+}
+.busy {
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: turn 0.8s linear infinite;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.face {
+  flex-basis: 100%;
+  text-align: right;
+  color: var(--mut);
+  font-size: 14px;
+}
+.face span {
+  font-weight: 600;
+}
+.face .tg {
+  color: var(--ok);
+}
+.face,
+.ends .oops {
+  overflow-wrap: anywhere;
+}
+.ends .oops {
+  flex-basis: 100%;
+  text-align: right;
+}
+.face .busy {
+  display: inline-block;
+  vertical-align: -2px;
+  margin-right: 8px;
+}
+.field:has(small.tb) .box {
+  box-shadow: inset 0 0 0 1.5px var(--bad);
+}
+.cmd {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.cmd pre {
+  width: 100%;
+}
+.fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 16px;
+}
+.fields h3 {
+  grid-column: 1/-1;
+  color: var(--ink);
+  padding: 10px 0 0;
+}
+.field,
+.field label {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+.field label {
+  width: 100%;
+}
+.limit {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.limit > * {
+  width: 100%;
+}
+.limit .seg button {
+  flex: 1;
+  padding: 0;
+}
+.field.wide {
+  grid-column: 1/-1;
+}
+.field span:first-child:not(.box) {
+  color: var(--mut);
+  font-size: 14px;
+}
+.field small {
+  color: var(--mut);
+  font-size: 14px;
+}
+.field small.tb {
+  color: var(--bad);
+}
+.box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  border-radius: 11px;
+  background: var(--sel);
+}
+.box:focus-within {
+  outline: 2px solid var(--line);
+}
+.box input,
+.box select,
+.box textarea {
+  flex: 1;
+  width: 100%;
+  min-height: 42px;
+  border: 0;
+  border-radius: 11px;
+  padding: 0 13px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 16px; /* smaller, an iPhone would zoom in */
+  outline: 0;
+}
+.box input[type=date] {
+  appearance: none;
+  text-align: left;
+}
+.box input::-webkit-date-and-time-value {
+  text-align: left;
+}
+.box textarea {
+  display: block;
+  padding: 9px 13px;
+  line-height: 1.45;
+  resize: vertical;
+}
+.box ::placeholder {
+  color: var(--mut);
+  opacity: 1;
+}
+.box > i {
+  color: var(--mut);
+  padding-right: 13px;
+  white-space: nowrap;
+}
+.box > i:empty {
+  display: none;
+}
+.code input,
+.code textarea {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 14px;
+  letter-spacing: 0;
+}
+.box.pick select {
+  appearance: none;
+  padding-right: 34px;
+  text-overflow: ellipsis;
+}
+.mean .bar2 {
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
+  margin: 4px 0 8px;
+}
+.mean .bar2 i {
+  transition: width 0.25s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.mean p {
+  font-size: 15px;
+}
+.adv {
+  border-top: 1px solid var(--hr);
+}
+.adv > summary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  font-weight: 600;
+  list-style: none;
+}
+.adv > summary::after {
+  align-self: center;
+  margin: 0 2px 0 0;
+}
+.adv > .fields {
+  padding-bottom: 14px;
+}
+
+/* For a finger, however the phone is held */
+@media (max-width: 699px), (pointer: coarse) {
+  .read,
+  .new,
+  .pick select,
+  .ends button {
+    min-height: 44px;
+  }
+  .box input,
+  .box select {
+    min-height: 46px;
+  }
+  /* Safari zooms on a field whose text is smaller. */
+  .pick select,
+  .code input,
+  .code textarea {
+    font-size: 16px;
+  }
+}
+@media (max-width: 699px) {
+  /* From the bottom, where the thumb is, or from the keyboard */
+  .win {
+    --from: translateY(100%);
+    --faint: 1;
+    inset: auto 0 0;
+    width: 100%;
+    max-height: calc(var(--seen, 100dvh) - 40px);
+    border-radius: 20px 20px 0 0;
+    translate: 0 calc(-1 * var(--keys, 0px));
+  }
+  /* What the finger pulls */
+  .win::before,
+  .sh::before {
+    content: "";
+    position: absolute;
+    top: 6px;
+    left: calc(50% - 18px);
+    width: 36px;
+    height: 5px;
+    border-radius: 3px;
+    background: light-dark(rgba(19, 33, 43, 0.2), rgba(255, 255, 255, 0.24));
+  }
+  .wb {
+    --side: 20px;
+    padding: 24px var(--side) 14px;
+  }
+  .ends {
+    margin-bottom: -14px;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
+  }
+  .ends button {
+    flex: 1 1 0;
+    min-height: 50px;
+    padding: 0 12px;
+    font-size: 17px;
+  }
+  .ends .tb {
+    order: 9;
+    flex-basis: 100%;
+    background: none;
+  }
+  /* What is being written needs the room: the rest comes back once the keyboard has left. */
+  [data-keys] .ends {
+    padding: 8px var(--side) 10px;
+  }
+  [data-keys] .ends > button {
+    min-height: 44px;
+  }
+  [data-keys] .ends > .tb,
+  [data-keys] .face:not(:has(.tb)) {
+    display: none;
+  }
+  .face,
+  .ends .oops {
+    text-align: center;
+  }
+  .sift .pick:not(:has(+ .new)) {
+    flex: 1;
+  }
+  .new {
+    font-size: 16px;
+  }
+  .sift .pick select {
+    width: 100%;
+    text-overflow: ellipsis;
+  }
+  .sift .seg {
+    margin: 0;
+    width: 100%;
+  }
+  .sift .seg button,
+  .field .seg button,
+  .tabs .seg button {
+    flex: 1;
+  }
+  .tabs .seg {
+    display: flex;
+  }
+  .field:has(.seg) {
+    grid-column: 1/-1;
+  }
+  .field .seg {
+    width: 100%;
+  }
+  .grp .told li:not(.day) {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 9px 0;
+  }
+  .told a {
+    padding: 0;
+  }
+  .told li > span {
+    grid-column: 1;
+  }
+  .acts .act {
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 16px;
+  }
+  .side {
+    margin-top: 34px;
+  }
+}
+
+/* From page to page */
+.sc::before {
+  transform-origin: 0 0;
+}
+.sc.move {
+  overflow: visible;
+  overflow-x: clip;
+}
+.was,
+.last {
+  pointer-events: none;
+}
+.last {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+}
+main {
+  overflow-x: clip;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    animation: none!important;
+    transition: none!important;
+  }
+}
+
+/* What the server sends as text */
+.prose ul,
+.prose ol,
+.prose p + pre {
+  margin: 8px 0;
+}
+.prose li {
+  position: relative;
+  padding: 2px 0 2px 22px;
+}
+.prose ul > li::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 0.72em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--mut);
+}
+.prose ol {
+  counter-reset: item;
+  list-style: none;
+}
+.prose ol > li::before {
+  counter-increment: item;
+  content: counter(item) ".";
+  position: absolute;
+  left: 0;
+  color: var(--mut);
+}
+.prose b {
+  font-weight: 600;
+}
+.prose i {
+  font-style: italic;
+}
+code {
+  font: 0.88em ui-monospace, "SF Mono", Menlo, monospace;
+  background: var(--sel);
+  border-radius: 5px;
+  padding: 1px 5px;
+  overflow-wrap: anywhere;
+}
+code.tex {
+  display: block;
+  margin: 10px 0;
+  padding: 8px 12px;
+}
+pre.empty {
+  height: 120px;
+}
+/* A text on its way: nothing for a moment, then the place of its lines */
+.coming {
+  display: grid;
+  gap: 16px;
+  max-width: 68ch;
+  padding-top: 8px;
+  animation: in 0.3s 0.35s backwards;
+}
+.coming i {
+  height: 11px;
+  border-radius: 2px;
+  background: var(--code);
+}
+.coming i:first-of-type {
+  width: 34%;
+}
+.coming i:nth-of-type(3) {
+  width: 93%;
+}
+.coming i:last-of-type {
+  width: 61%;
+}
+.twin[aria-busy] p {
+  position: absolute;
+  inset: 0;
+  height: 1.5em;
+  margin: auto;
+  text-align: center;
+  color: var(--mut);
+  animation: in 0.3s 0.4s backwards;
+}
+.als li.day {
+  display: block;
+  border: 0;
+  min-height: 0;
+  padding: 0;
+}
+.alone {
+  padding: 30vh 24px 0;
+  text-align: center;
+  font-size: 21px;
+  font-weight: 600;
+}
+.err .c.tb {
+  font-size: 15px;
+}
+.err .n {
+  height: auto;
+}
+.err b {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* A phone on its side: the text stays clear of the camera, and the terminals have all the height. */
+@media (orientation: landscape) and (max-height: 500px) {
+  /* The keyboard leaves about 140 px: all of them are for the field. */
+  [data-keys] .win {
+    inset: var(--above, 0px) 0 auto;
+    max-height: var(--seen);
+    border-radius: 0;
+    scroll-padding: 34px 0 10px;
+  }
+  [data-keys] .ends,
+  [data-keys] .bar,
+  [data-keys] .it.on > summary {
+    position: static;
+  }
+  [data-keys] .pg :is(input, textarea) {
+    scroll-margin-top: 34px;
+  }
+  .tp .twin {
+    inset: var(--bar) 0 0;
+    max-width: none;
+    padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .tp .ft {
+    display: none;
+  }
+  .top > header,
+  .cs,
+  .ft,
+  .pg,
+  .sh,
+  .sb {
+    padding-left: max(24px, env(safe-area-inset-left));
+    padding-right: max(24px, env(safe-area-inset-right));
+  }
+}
+
+/* The terminals: one window above the city. Their own style comes with their code. */
+nav .prompt {
+  display: none;
+}
+.tp {
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+/* Only what is longer than its box moves, and it says so. */
+.tp,
+html:has(.tp) .bar {
+  touch-action: none;
+}
+/* Nor what is behind a window: Safari would move it, even when it must not scroll. */
+dialog::backdrop {
+  touch-action: none;
+}
+.sheet,
+.palette,
+.win.whole {
+  touch-action: pinch-zoom;
+}
+/* But a page that is larger than the screen is seen by moving it. */
+html[data-zoomed] * {
+  touch-action: auto !important;
+}
+.twin {
+  position: absolute;
+  z-index: 5; /* above the doors of the buildings */
+  inset: 62px 28px 104px;
+  max-width: 1500px;
+  margin: 0 auto;
+  border-radius: 14px;
+  background: var(--tb, var(--term));
+  box-shadow: 0 0 0 1px light-dark(rgba(19, 33, 43, 0.12), rgba(255, 255, 255, 0.13)), 0 22px 60px -12px light-dark(rgba(19, 50, 80, 0.4), rgba(0, 0, 0, 0.75));
+}
+.tp .ft {
+  position: absolute;
+  inset: auto 0 0;
+  max-width: none;
+  padding: 0 28px 14px;
+}
+/* The city is behind them here. */
+.tp .tools {
+  margin: 0;
+  padding: 0 4px;
+  border-radius: 99px;
+  background: light-dark(rgba(247, 250, 251, 0.9), rgba(7, 17, 23, 0.84));
+}
+.tp .tools > * {
+  height: 38px;
+}
+@media (max-width: 699px) {
+  .tmac {
+    display: none;
+  }
+  nav .prompt {
+    display: inline-block;
+    vertical-align: -4px;
+  }
+  .twin {
+    inset: var(--bar) 0 72px;
+    border-radius: 14px 14px 0 0;
+    box-shadow: 0 0 0 1px light-dark(rgba(19, 33, 43, 0.12), rgba(255, 255, 255, 0.13));
+  }
+  .tp .ft {
+    display: none;
+  }
+}
+/* Under the tabs: at the bottom, a message would be over the keys. */
+@media (pointer: coarse) {
+  #app:has(.tp) .toast {
+    top: calc(var(--bar) + 50px);
+    bottom: auto;
+    transform: translateX(-50%);
+  }
+  #app:has(.twin.wide) .toast {
+    top: calc(50px + env(safe-area-inset-top));
+  }
+  #app:has(.twin.typing) .toast {
+    top: calc(12px + var(--above, 0px) + env(safe-area-inset-top));
+  }
+}
+
+/* The settings */
+.pg.settings {
+  max-width: 800px;
+}
+.set {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 18px;
+  min-height: 56px;
+  padding: 7px 0;
+}
+.set > span:first-child {
+  flex: 1 1 0;
+  min-width: 140px;
+}
+.set small,
+.keyset small {
+  font-size: 15px;
+  color: var(--mut);
+}
+.set > .box {
+  flex: 1 1 260px;
+  max-width: 300px;
+}
+@media (max-width: 699px) {
+  .set > .box {
+    flex-basis: 100%;
+    max-width: none;
+  }
+}
+.steps {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 99px;
+  background: var(--sel);
+}
+.steps button {
+  width: 42px;
+  height: 38px;
+  border-radius: 99px;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--link);
+}
+.steps button[disabled] {
+  opacity: 0.35;
+}
+.steps output {
+  min-width: 74px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.keyset {
+  padding: 14px 0 6px;
+}
+.keyset .phone {
+  display: flex;
+  gap: 5px;
+  max-width: 390px;
+  margin: 12px 0 14px;
+  padding: 7px 8px;
+  border-radius: 14px;
+  background: var(--term);
+  box-shadow: 0 0 0 1px var(--hr);
+}
+.keyset .phone i {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  height: 40px;
+  border-radius: 10px;
+  font: 500 14px ui-monospace, Menlo, monospace;
+  background: var(--sel);
+}
+.keyset .phone .kon {
+  flex: 1.9;
+  background: var(--link);
+  color: var(--bg);
+}
+.keyset ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.keyset li button {
+  min-width: 46px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font: 500 14px ui-monospace, Menlo, monospace;
+  background: var(--sel);
+}
+.keyset li button[aria-pressed=true] {
+  background: var(--link);
+  color: var(--bg);
+}
+.keyset li button[disabled] {
+  opacity: 0.45;
+}
+@media (max-width: 699px), (pointer: coarse) {
+  .steps button {
+    width: 46px;
+    height: 44px;
+  }
+  .keyset li button {
+    height: 44px;
+  }
+  /* A new one has one line. */
+  .cmdrow > summary {
+    min-height: 44px;
+  }
+}
+.cmdrow .fields {
+  padding: 4px 0 8px;
+}
+.orders {
+  grid-column: 1/-1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 6px;
+}
+.orders .tick {
+  flex: 1;
+  white-space: nowrap;
+}
+.tick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.tick input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--link);
+}
+.save {
+  position: sticky;
+  z-index: 6;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  transition: opacity 0.2s, visibility 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(460px, calc(100% - 32px));
+  margin: 0 auto 18px;
+  padding: 8px 8px 8px 20px;
+  border-radius: 99px;
+  background: light-dark(#fff, #14232c);
+  box-shadow: 0 0 0 1px var(--hr), 0 12px 34px -6px rgba(0, 0, 0, 0.35);
+  animation: rise 0.3s var(--move);
+}
+.save span {
+  flex: 1;
+  text-wrap: balance;
+}
+.save button {
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 99px;
+  font-weight: 600;
+}
+.save button[disabled] {
+  opacity: 0.45;
+}
+@media (pointer: coarse) {
+  .save button {
+    min-height: 44px;
+  }
+  /* The navigation and its name are over a field, the keyboard under it. */
+  .pg :is(input, textarea) {
+    scroll-margin: calc(var(--bar) + 44px) 0 calc(var(--keys, 0px) + 24px);
+  }
+  /* While something is written, nothing covers it. */
+  main:has(.box :is(input, textarea):focus) .save {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* Everything by its name */
+.palette {
+  --from: translateY(-10px);
+  --faint: 0;
+  width: min(600px, calc(100% - 24px));
+  max-height: min(460px, 70dvh);
+  margin: 14vh auto auto;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  color: var(--ink);
+  background: light-dark(#fff, #111f28);
+  box-shadow: 0 0 0 1px var(--hr), 0 30px 80px -10px rgba(0, 0, 0, 0.5);
+}
+.palette[open] {
+  display: flex;
+  transition-duration: 0.2s;
+}
+.palette::backdrop {
+  background: rgba(4, 10, 18, 0.28);
+}
+.palette form {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.palette input {
+  flex: none;
+  height: 56px;
+  padding: 0 20px;
+  border: 0;
+  border-bottom: 1px solid var(--hr);
+  outline: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 18px;
+}
+.palette ul {
+  overflow: auto;
+  padding: 6px;
+}
+.palette li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 11px;
+  cursor: pointer;
+}
+.palette li[aria-selected=true] {
+  background: var(--sel);
+}
+.palette li b {
+  font-weight: 500;
+  flex: none;
+  max-width: 55%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.palette li code {
+  flex: 1;
+  padding: 0;
+  background: none;
+  font-size: 13px;
+  color: var(--mut);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.palette li small {
+  flex: none;
+  margin-left: auto;
+  font-size: 14px;
+  color: var(--mut);
+  white-space: nowrap;
+}
+.palette .none {
+  border: 0;
+  color: var(--mut);
+  cursor: default;
+}
+@media (max-width: 699px) {
+  /* At the top: the keyboard takes the other half. */
+  .palette {
+    max-height: calc(var(--seen, 58dvh) - 20px - env(safe-area-inset-top));
+    margin-top: calc(10px + env(safe-area-inset-top));
+    translate: 0 var(--above, 0px);
+  }
+  .palette li b {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: none;
+  }
+  .palette li code {
+    display: none;
+  }
+}
+
+/* The terminal that comes from the top */
+.qk {
+  position: fixed;
+  z-index: 12;
+  inset: 0;
+  background: rgba(4, 10, 18, 0.22);
+  animation: dim 0.28s;
+}
+@keyframes dim {
+  from {
+    background-color: transparent;
+  }
+}
+.qk.out {
+  background: none;
+  transition: background-color 0.2s;
+}
+.qk.out .twin {
+  transform: translateY(-102%);
+  transition: transform 0.2s ease-in;
+}
+@media (prefers-reduced-motion: reduce) {
+  .qk {
+    animation: none;
+  }
+}

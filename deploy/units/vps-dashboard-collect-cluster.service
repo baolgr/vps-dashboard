@@ -1,0 +1,62 @@
+# Asks the Slurm gateway (hpc-campaignd) for its campaigns and the end of some logs every 5 min, every 2 min when someone
+# looks at the page. The gateway gives all its rights to its group, submitting and cancelling included: hence an account
+# for this collector alone. Its code only sends list, status and logs.
+[Unit]
+Description=VPS dashboard: cluster collector
+# It never gives up: a full disk or a slow start must not leave the page without this source.
+StartLimitIntervalSec=0
+
+[Service]
+Type=exec
+# The first group lets the site read the summary. The second opens the socket of the gateway, for this service only:
+# the account itself is not a member.
+User=vps-dashboard-cluster
+Group=vps-dashboard
+SupplementaryGroups=hpc-campaign
+ExecStart=/usr/bin/bash /opt/vps-dashboard/current/collect.sh vps_dashboard.domains.cluster.collector \
+  /run/vps-dashboard/cluster 120 180
+Environment=PYTHONPATH=/opt/vps-dashboard/current/lib
+Environment=VPS_DASHBOARD_SUMMARIES_DIR=/run/vps-dashboard VPS_DASHBOARD_STATE_DIR=/var/lib/vps-dashboard
+# Without the tables of a language, the waiting shell takes 0.3 MB instead of 0.6.
+Environment=LC_ALL=C
+# The summary is removed when the collector stops: the page then says that it has no answer.
+RuntimeDirectory=vps-dashboard/cluster
+RuntimeDirectoryMode=0750
+RuntimeDirectoryPreserve=restart
+# The end of the logs, for the site to show.
+StateDirectory=vps-dashboard/cluster
+StateDirectoryMode=0750
+Restart=always
+RestartSec=10s
+RestartSteps=4
+RestartMaxDelaySec=160s
+MemoryMax=150M
+TasksMax=32
+
+UMask=0027
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+ProtectProc=invisible
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+
+[Install]
+WantedBy=multi-user.target

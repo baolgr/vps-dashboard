@@ -1,0 +1,17 @@
+# Only the account of the site can open this socket. The site hands the connection of a page over, whole: what the page
+# and its terminals say to each other never goes through the site.
+[Unit]
+Description=VPS dashboard: entry of the terminals, for the site only
+
+[Socket]
+ListenSequentialPacket=/run/vps-dashboard-terminal.sock
+FileDescriptorName=entry
+SocketUser=vps-dashboard
+SocketMode=0600
+RemoveOnStop=yes
+# A program that fails at each start is tried again at this rate, instead of closing the socket for good.
+PollLimitIntervalSec=10s
+PollLimitBurst=10
+
+[Install]
+WantedBy=sockets.target

@@ -1,0 +1,59 @@
+# Reads disk, memory, failed services, updates and the last backup, then the alerts of every source: every minute, every
+# 10 s when someone looks at the page.
+[Unit]
+Description=VPS dashboard: server collector and alerts
+# It never gives up: a full disk or a slow start must not leave the page without this source.
+StartLimitIntervalSec=0
+
+[Service]
+Type=exec
+User=vps-dashboard
+ExecStart=/usr/bin/bash /opt/vps-dashboard/current/collect.sh vps_dashboard.watch \
+  /run/vps-dashboard/server 10 50
+Environment=PYTHONPATH=/opt/vps-dashboard/current/lib
+Environment=VPS_DASHBOARD_SUMMARIES_DIR=/run/vps-dashboard VPS_DASHBOARD_STATE_DIR=/var/lib/vps-dashboard
+# Without the tables of a language, the waiting shell takes 0.3 MB instead of 0.6.
+Environment=LC_ALL=C
+# The summary is removed when the collector stops: the page then says that it has no answer.
+RuntimeDirectory=vps-dashboard/server
+RuntimeDirectoryMode=0750
+RuntimeDirectoryPreserve=restart
+# The curves, the last backup, the waiting updates; then the alerts, now and before.
+StateDirectory=vps-dashboard/server vps-dashboard/alerts
+StateDirectoryMode=0700
+Restart=always
+RestartSec=10s
+RestartSteps=4
+RestartMaxDelaySec=160s
+# The package manager takes 120 MB for 2 s, once a day and after each change of packages.
+MemoryMax=300M
+TasksMax=32
+
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+ProtectProc=invisible
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+# systemctl asks systemd through a local socket.
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+
+[Install]
+WantedBy=multi-user.target
