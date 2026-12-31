@@ -22,3 +22,8 @@ To install it on a server, first replace the example values: `deploy/site.env` (
 - [Terminals: how they work, who may open them](docs/terminal.md)
 - [Add a domain](docs/add-a-domain.md)
 - [Install, update, go back](deploy/README.md)
+
+## License
+
+[MIT](LICENSE), except two files that keep their own: the engine of Ghostty (MIT) and the font JetBrains Mono (OFL 1.1).
+See [LICENSES.txt](frontend/src/terminal/LICENSES.txt).
